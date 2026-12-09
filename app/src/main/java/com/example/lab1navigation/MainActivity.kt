@@ -33,6 +33,11 @@ import androidx.compose.ui.unit.sp
 import androidx.activity.viewModels
 import androidx.lifecycle.ViewModel
 import com.example.lab1navigation.ui.theme.Lab1NavigationTheme
+import androidx.compose.material3.Card
+import androidx.compose.material3.OutlinedButton
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.rememberNavController
 
 class MainActivity : ComponentActivity() {
     private val labViewModel: LabViewModel by viewModels()
@@ -111,28 +116,35 @@ fun TasksScreen(viewModel: LabViewModel, modifier: Modifier = Modifier) {
     }
 }
 
-// екран 2 вирівнювання зверху зліва, великий шрифт, кнопка на всю ширину, rememberSaveable
 @Composable
 fun NotesScreen(modifier: Modifier = Modifier) {
-    var noteText by rememberSaveable { mutableStateOf("Нотатка порожня") }
+    val navController = rememberNavController()
 
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .padding(24.dp),
-        horizontalAlignment = Alignment.Start,
-        verticalArrangement = Arrangement.Top
+    NavHost(
+        navController = navController,
+        startDestination = "notes_main",
+        modifier = modifier.fillMaxSize()
     ) {
-        Text(
-            text = noteText,
-            fontSize = 28.sp
-        )
-        Spacer(modifier = Modifier.height(20.dp))
-        Button(
-            onClick = { noteText = "Запис збережено" },
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Text("Зберегти запис", fontSize = 18.sp)
+        // розмітка з попередньої лаби + кнопка переходу
+        composable("notes_main") {
+            NotesMainSubScreen(
+                onNavigateToDetails = { navController.navigate("notes_details") }
+            )
+        }
+
+        // довільна розмітка + перехід далі та повернення назад
+        composable("notes_details") {
+            NotesDetailsSubScreen(
+                onNavigateToExtra = { navController.navigate("notes_extra") },
+                onBack = { navController.popBackStack() }
+            )
+        }
+
+        // додатковий підекран із поверненням назад
+        composable("notes_extra") {
+            NotesExtraSubScreen(
+                onBack = { navController.popBackStack() }
+            )
         }
     }
 }
@@ -161,6 +173,109 @@ fun InfoScreen(modifier: Modifier = Modifier) {
                 .height(56.dp)
         ) {
             Text("Показати автора")
+        }
+    }
+}
+
+// підекран 1 - розмітка з 1 лаби і нова кнопка
+@Composable
+fun NotesMainSubScreen(onNavigateToDetails: () -> Unit) {
+    var noteText by rememberSaveable { mutableStateOf("Нотатка порожня") }
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(24.dp),
+        horizontalAlignment = Alignment.Start,
+        verticalArrangement = Arrangement.Top
+    ) {
+        Text(
+            text = noteText,
+            fontSize = 28.sp
+        )
+        Spacer(modifier = Modifier.height(20.dp))
+        Button(
+            onClick = { noteText = "Запис збережено" },
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text("Зберегти запис", fontSize = 18.sp)
+        }
+        Spacer(modifier = Modifier.height(12.dp))
+        OutlinedButton(
+            onClick = onNavigateToDetails,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text("Відкрити деталі нотатки →", fontSize = 16.sp)
+        }
+    }
+}
+
+// підекран 2 - довільна розмітка
+@Composable
+fun NotesDetailsSubScreen(
+    onNavigateToExtra: () -> Unit,
+    onBack: () -> Unit
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(24.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
+    ) {
+        Card(modifier = Modifier.fillMaxWidth()) {
+            Column(modifier = Modifier.padding(20.dp)) {
+                Text(
+                    text = "Деталі нотатки",
+                    fontSize = 22.sp
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+                Text(
+                    text = "Тут відображається розширений опис нотатки.",
+                    fontSize = 16.sp
+                )
+            }
+        }
+        Spacer(modifier = Modifier.height(20.dp))
+        Button(
+            onClick = onNavigateToExtra,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text("Додаткові налаштування →")
+        }
+        Spacer(modifier = Modifier.height(8.dp))
+        OutlinedButton(
+            onClick = onBack,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text("← Назад до нотаток")
+        }
+    }
+}
+
+// підекран 3 - довільно
+@Composable
+fun NotesExtraSubScreen(onBack: () -> Unit) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(24.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.SpaceBetween
+    ) {
+        Text(
+            text = "Параметри нотатки",
+            fontSize = 24.sp
+        )
+        Text(
+            text = "Спробуйте натиснути системну кнопку « ← Назад» на панелі телефону або зробити свайп від краю екрана.",
+            fontSize = 16.sp
+        )
+        Button(
+            onClick = onBack,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text(" ← Назад")
         }
     }
 }
